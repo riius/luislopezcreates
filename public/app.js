@@ -88,7 +88,8 @@ function doIcon(i){const I=[
 return I[i]?`<span class="ico" aria-hidden="true">${I[i]}</span>`:''}
 function playIco(d){const c=d&&d.querySelector('.ico');if(!c)return;c.classList.remove('act');void c.offsetWidth;c.classList.add('act')}
 let icoIO;function watchIco(){if(!('IntersectionObserver' in window))return;icoIO=icoIO||new IntersectionObserver(es=>es.forEach(e=>{const c=e.target.querySelector('.ico');if(!c)return;if(e.isIntersecting)c.classList.add('act');else c.classList.remove('act')}),{threshold:.3});document.querySelectorAll('#do>div').forEach(d=>icoIO.observe(d))}
-function renderDo(){$('do').innerHTML=DO.map((x,i)=>`<div>${doIcon(i)}<h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('');watchIco()}
+let svcIO;function watchSvc(){if(!('IntersectionObserver' in window))return;svcIO=svcIO||new IntersectionObserver(es=>es.forEach(e=>{const c=e.target.querySelector('.ico');if(!c)return;if(e.isIntersecting)c.classList.add('act');else c.classList.remove('act')}),{threshold:.3});document.querySelectorAll('.sv').forEach(d=>svcIO.observe(d))}
+function renderDo(){document.querySelectorAll('.sv[data-ico]').forEach(s=>{if(s.dataset.ico!==''&&!s.querySelector('.ico'))s.insertAdjacentHTML('afterbegin',doIcon(+s.dataset.ico))});watchSvc();if(!$('do'))return;$('do').innerHTML=DO.map((x,i)=>`<div>${doIcon(i)}<h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('');watchIco()}
 
 const isVid=s=>/^data:video\/|\.(mp4|webm|mov|m4v|mkv|ogv)([?#]|$)/i.test(s||'');
 const media=(s,alt='',ctrl)=>isVid(s)?(ctrl?`<video src="${s}" autoplay muted loop playsinline preload="metadata" controls aria-label="${alt}"></video>`:`<video src="${s}" muted loop playsinline preload="none" data-lz aria-label="${alt}"></video>`):`<img src="${s}" alt="${alt}" loading="lazy" decoding="async">`;
@@ -135,7 +136,7 @@ function renderPlay(){$('play').innerHTML=`<section class="pl"><h1>${MOTION.titl
 renderPlay();
 $('play').addEventListener('click',e=>{const b=e.target.closest('.pfilter button');if(!b)return;const f=b.dataset.f;$('play').querySelectorAll('.pfilter button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});$('play').querySelectorAll('.pc').forEach(c=>{c.hidden=f!=='all'&&c.dataset.cat!==f})});
 function revealWork(){const w=$('work');if(w.hidden){w.hidden=false;w.classList.add('reveal')}}
-function route(){
+function routeInner(){
  $('cta').classList.remove('open');
  const H=vh(),m=H.match(/^#\/work\/(.+)$/),isPlay=H==='#/dynamic-motion',isAbout=H==='#/about';
  const i=m?works.findIndex(w=>slug(w.t)===m[1]):-1;
@@ -147,11 +148,27 @@ function route(){
  document.body.classList.toggle("no-topo",isAbout||isPlay||H==="#contact");
  setCta(isAbout||isPlay);
  {const key=i>-1?'w'+i:isPlay?'p':isAbout?'a':'h',el=i>-1?$('case'):isPlay?$('play'):isAbout?$('about'):$('home');
-  if(lastViewKey!==null&&key!==lastViewKey&&!matchMedia('(prefers-reduced-motion:reduce)').matches){el.classList.remove('pgin');void el.offsetWidth;el.classList.add('pgin');setTimeout(()=>el.classList.remove('pgin'),600)}
+  if(!window.__wipe&&lastViewKey!==null&&key!==lastViewKey&&!matchMedia('(prefers-reduced-motion:reduce)').matches){el.classList.remove('pgin');void el.offsetWidth;el.classList.add('pgin');setTimeout(()=>el.classList.remove('pgin'),600)}
   lastViewKey=key}
  document.title=i>-1?works[i].t+' | Luis Lopez':isPlay?PAGE_TITLES.play:isAbout?PAGE_TITLES.about:PAGE_TITLES.home;
  if(PATHMODE){const cl=document.querySelector('link[rel=canonical]');if(cl)cl.href='https://luislopezcreates.com'+(i>-1?'/work/'+m[1]:isPlay?'/motion':isAbout?'/about':'/')}
 }
+
+/* v2: playhead wipe page transition */
+var wipeEl=document.createElement('div');wipeEl.id='wipe';wipeEl.setAttribute('aria-hidden','true');document.body.appendChild(wipeEl);
+var wipeBusy=false,wipeQ=false;
+function viewKey(){const H=vh(),m=H.match(/^#\/work\/(.+)$/);return m?'w'+m[1]:H==='#/dynamic-motion'?'p':H==='#/about'?'a':'h'}
+function route(){
+ const RMm=matchMedia('(prefers-reduced-motion:reduce)').matches,k=viewKey(),pk=window.__vk;
+ const keyOf=()=>{const H=vh(),m=H.match(/^#\/work\/(.+)$/);if(m){const i=works.findIndex(w=>slug(w.t)===m[1]);return i>-1?'w'+i:'h'}return H==='#/dynamic-motion'?'p':H==='#/about'?'a':'h'};
+ if(wipeBusy){wipeQ=true;return}
+ if(RMm||lastViewKey===null||keyOf()===lastViewKey){routeInner();window.__vk=k;return}
+ wipeBusy=true;window.__wipe=true;wipeEl.classList.add('show');
+ const o={fill:'forwards',easing:'cubic-bezier(.7,0,.2,1)'};
+ wipeEl.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{...o,duration:420}).finished.then(()=>{
+  routeInner();
+  return wipeEl.animate([{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 0 0 100%)'}],{...o,duration:480}).finished}).then(()=>{
+  wipeEl.classList.remove('show');wipeEl.getAnimations().forEach(a=>a.cancel());window.__wipe=false;wipeBusy=false;if(wipeQ){wipeQ=false;route()}})}
 const cta=$('cta'),cf=$('cf'),ok=cta.querySelector('.cform-ok');
 function openForm(){setNav(false);if(!cta.classList.contains('open')){cf.hidden=false;ok.hidden=true;cf.reset();cta.classList.add('open')}
  cta.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{if(!cf.hidden)cf.name.focus({preventScroll:true})},500)}
@@ -177,7 +194,7 @@ let PHOTO="/assets/2ba6a487f45f.jpg";
 /* ---- EDIT ABOUT COPY HERE ---- */
 const ABOUT={
 intro:"I'm Luis, a motion designer and interactive animator who makes pixels move for a living. Basically, I give computers very specific instructions on how to have a personality.",
-paras:["With 10+ years in digital design, I've spent my time bringing ideas to life through motion, interactive experiences, animated ads, and digital campaigns. My toolkit includes Adobe Creative Suite, Figma, Rive, and a healthy disregard for how many layers one project actually needs.","When I'm not moving pixels around, I'm probably chasing a new creative idea, experimenting with something I probably didn't need to learn, or opening another browser tab I'll definitely get back to later."]
+paras:["With 10+ years in digital design, I've spent my time bringing ideas to life through motion, interactive experiences, animated ads, and digital campaigns. My toolkit includes Adobe Creative Suite, Figma, Rive, and a healthy disregard for&nbsp;how many layers one project actually needs.","When I'm not moving pixels&nbsp;around,&nbsp;I'm probably chasing a new creative idea, experimenting with something I probably didn't need to learn, or opening another browser tab I'll definitely get back to later."]
 };
 /* ---- EDIT RESUME HERE ---- */
 const RESUME={file:"/assets/6cdc383ef318.pdf",
@@ -306,3 +323,29 @@ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===
  }
  requestAnimationFrame(tick);
 })();
+
+
+/* v2 effects: nav marker, hero weight follow, count-up */
+(function(){
+ var RMq=matchMedia('(prefers-reduced-motion:reduce)').matches,links=document.querySelector('nav .links'),mk=document.getElementById('nmark');
+ function place(a){if(!a||!mk||getComputedStyle(mk).display==='none')return;mk.style.opacity=1;mk.style.width=a.offsetWidth+'px';mk.style.transform='translateX('+a.offsetLeft+'px)'}
+ function rest(){var a=links.querySelector('a.on');if(a)place(a);else if(mk)mk.style.opacity=0}
+ links.querySelectorAll('a').forEach(function(a){['mouseenter','focus'].forEach(function(e){a.addEventListener(e,function(){place(a)})});['mouseleave','blur'].forEach(function(e){a.addEventListener(e,rest)})});
+ addEventListener('resize',rest);new MutationObserver(rest).observe(links,{attributes:true,subtree:true,attributeFilter:['class']});setTimeout(rest,200);
+ var tx=-1,px=-1,last=0,hero=document.querySelector('.hero');
+ addEventListener('pointermove',function(e){if(!hero)return;var b=hero.getBoundingClientRect();if(e.clientY>=b.top&&e.clientY<=b.bottom){tx=e.clientX;last=performance.now()}},{passive:true});
+ function tick(n){
+  if(hero&&!RMq&&hero.offsetParent){var hb=hero.getBoundingClientRect();if(hb.bottom>0&&hb.top<innerHeight){
+   var chars=document.querySelectorAll('#hg .wl');if(chars.length){
+    var h1=document.getElementById('hg').getBoundingClientRect(),w=h1.width;
+    if(n-last>2200||tx<0)tx=h1.left+w*(.5+.62*Math.sin(n/1000*.7-1.2));
+    px=px<0?tx:px+(tx-px)*.1;var R=Math.max(120,w*.55);
+    chars.forEach(function(c){var b=c.getBoundingClientRect(),cx=b.left+b.width/2,k=Math.max(0,1-Math.abs(cx-px)/R),e=k*k*(3-2*k);c.style.fontVariationSettings='"wght" '+Math.round(420+380*e)+',"wdth" '+Math.round(100-18*e)})}}}
+  requestAnimationFrame(tick)}
+ setTimeout(function(){requestAnimationFrame(tick)},1400);
+ document.querySelectorAll('[data-count]').forEach(function(el){var to=parseFloat(el.dataset.count),suf=el.dataset.suf||'',dec=(el.dataset.count.split('.')[1]||'').length;
+  var fmt=function(v){return v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf};
+  if(RMq){el.textContent=fmt(to);return}el.textContent=fmt(0);
+  var io=new IntersectionObserver(function(es){if(!es[0].isIntersecting)return;io.disconnect();var t0=performance.now();(function f(n){var p=Math.min(1,(n-t0)/1400);el.textContent=fmt(to*(1-Math.pow(1-p,4)));if(p<1)requestAnimationFrame(f)})(t0)});io.observe(el)});
+})();
+
