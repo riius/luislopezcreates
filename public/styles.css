@@ -224,6 +224,10 @@ h1,h2{color:var(--head);font-family:'Bricolage Grotesque',var(--font);font-weigh
 .gal figure .srow img{border-radius:12px}
 .note{color:var(--muted);text-align:center;margin:-32px 0 56px;font-style:italic}
 @media(max-width:820px){.srow{grid-template-columns:repeat(2,1fr)}}
+
+/* icon repository cover */
+.thumb.ic{background:#d9e2ec}.thumb.ic .tilt{--s:1}.thumb.ic .bn{border-radius:.9cqw}.thumb.ic .bn img.icz{height:auto;max-width:none;object-fit:initial}
+.gal figure img.icc2{aspect-ratio:21/7;object-fit:cover;object-position:50% 78%}
 .live-pop{position:absolute;left:50%;top:50%;z-index:12;transform:translate(-50%,-42%) scale(.92);opacity:0;pointer-events:none;white-space:nowrap;cursor:pointer;padding:.85em 1.6em;border-radius:999px;background:var(--accent);color:var(--accent-text);font:700 max(12px,2cqw) var(--font);box-shadow:0 1cqw 3cqw rgba(10,20,30,.35);transition:opacity .25s,transform .25s,background-color .2s}
 .thumb:hover .live-pop{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
 .live-pop:hover{background:var(--purple)}

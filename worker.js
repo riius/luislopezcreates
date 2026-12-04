@@ -29,6 +29,7 @@ const PAGES = {
   '/motion': ['Motion | Luis Lopez', 'Animated emails, ads and character animation by Luis Lopez, including a Vitacost Earth Day animation that reached 15 million views.'],
   '/about': ['About and resume | Luis Lopez', 'Digital designer and motion designer with 10+ years in email, paid media, landing pages and animation. Resume, skills and tools.'],
   '/work/parkway-orlando': ['Parkway Orlando | Luis Lopez', 'A landing-page system that helps owners move their ownership to a nearby sister resort, built for Vacatia across three resorts.'],
+  '/work/icon-repository': ['Icon Repository | Luis Lopez','A searchable icon library for Vacatia: designed and built to store icons in a way that is easy to navigate, organize and download.'],
   '/work/synergy-labs': ['Synergy Labs | Luis Lopez', 'Instagram carousels for Smart Vitality, a line of vet-formulated soft chew supplements for dogs, designed in Figma in two creative directions.'],
   '/work/conviva-care-center': ['Conviva Care Center | Luis Lopez', 'Bilingual paid media banners in five standard sizes for Conviva Care Centers, designed in Figma and animated with GSAP.'],
   '/work/vacatia': ['Vacatia email design system | Luis Lopez', 'A reusable, responsive email design system that keeps every Vacatia campaign on brand and faster to build.'],
