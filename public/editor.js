@@ -6,7 +6,7 @@ const snapshot=()=>({v:1,work:works,motion:MOTION,hero:HERO,doItems:DO,about:{in
 const LEGACY_KNOWN=['Parkway Orlando','Synergy Labs','Conviva Care Center','Spending Unfolded','Day & Night','Jazz','Ctuber','RAW Launch','Dino Mascot','Demo reel','The Guy','Rumedy','Pyxis AI','Nightwalker','El Vermú','Las malas palabras','The Race'];
 function mergeWork(saved,known){saved=saved.filter(w=>!(String(w.t).toLowerCase()==='day & night'&&!w.art&&!w.img&&!w.copy&&w.cl==='Personal'));saved=saved.filter(w=>!(String(w.t).toLowerCase()==='jazz'&&!w.art&&!w.img&&!w.copy&&w.cl==='Client Name'));const low=x=>String(x||'').toLowerCase(),kn=new Set((known||LEGACY_KNOWN).map(low)),defs=DEFS.work;
  const out=saved.map(w=>{const d=defs.find(x=>low(x.t)===low(w.t));if(!d)return w;const m={...w};if(d.art&&!m.art&&!m.img)m.art=d.art;if(d.link&&!m.link)m.link=d.link;if(!m.copy&&d.copy)m.copy=d.copy;for(const k of ['c','y','cl','sv','r']){if(d[k]&&(!m[k]||/^(Category|Client|Services|Role)$/.test(m[k])))m[k]=d[k]}return m});
- defs.forEach((d,i)=>{if(!kn.has(low(d.t))&&!out.some(w=>low(w.t)===low(d.t)))out.splice(Math.min(i,out.length),0,JSON.parse(JSON.stringify(d)))});
+ defs.forEach((d,i)=>{if((!kn.has(low(d.t))||low(d.t)==='icon repository')&&!out.some(w=>low(w.t)===low(d.t)))out.splice(Math.min(i,out.length),0,JSON.parse(JSON.stringify(d)))});
  works.splice(0,works.length,...out)}
 function applyData(d){
  if(d.work)mergeWork(d.work,d.knownDefaults);
